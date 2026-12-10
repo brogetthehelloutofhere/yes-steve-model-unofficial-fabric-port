@@ -8,7 +8,6 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,8 +20,6 @@ public class LevelRendererMixin {
                                    boolean renderOutline,
                                    CameraRenderState cameraState,
                                    GpuBufferSlice terrainFog,
-                                   Vector4f fogColor,
-                                   boolean shouldRenderSky,
                                    boolean consistentDepthRequired,
                                    CallbackInfo ci) {
         if (YesSteveModel.isAvailable()) {
@@ -37,8 +34,6 @@ public class LevelRendererMixin {
                                      boolean renderOutline,
                                      CameraRenderState cameraState,
                                      GpuBufferSlice terrainFog,
-                                     Vector4f fogColor,
-                                     boolean shouldRenderSky,
                                      boolean consistentDepthRequired,
                                      CallbackInfo ci) {
         if (YesSteveModel.isAvailable()) {

@@ -4,18 +4,20 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.model.ModelResourceFailureGate;
 import com.elfmcys.ysm.natives.image.ImageSource;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.GpuFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
+import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
@@ -23,11 +25,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 
-public class CustomTexture extends AbstractTexture {
+public class CustomTexture implements AutoCloseable, TextureHandle, TextureProvider<CustomTexture.ProviderState, CustomTexture> {
     private final ImageSource source;
     private final Executor workers;
     private final ModelResourceFailureGate failureGate;
     private final TextureLoadState loadState = new TextureLoadState();
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    private GpuSampler sampler;
 
     public CustomTexture(ImageSource source, Executor workers) {
         this(source, workers, ModelResourceFailureGate.none());
@@ -40,7 +45,7 @@ public class CustomTexture extends AbstractTexture {
         this.failureGate = Objects.requireNonNull(failureGate, "failureGate");
     }
 
-    // 26.1.2 的 AbstractTexture 不再有 load 回调；由 YSM 自身逻辑调用
+    // 26.1.2 的 TextureHandle 不再有 load 回调；由 YSM 自身逻辑调用
     public void load(ResourceManager resourceManager) {
         if (failureGate.failure().isPresent()) {
             return;
@@ -128,57 +133,49 @@ public class CustomTexture extends AbstractTexture {
     private boolean nearestSampler;
 
     private void doUpload(NativeImage img) {
-        GpuDevice device = RenderSystem.getDevice();
         if (this.texture != null) {
             this.texture.close();
         }
         if (this.textureView != null) {
             this.textureView.close();
         }
-        this.texture = device.createTexture("YSM Custom Texture", 5, GpuFormat.RGBA8_UNORM, img.getWidth(), img.getHeight(), 1, 1);
-        this.textureView = device.createTextureView(this.texture);
-        device.createCommandEncoder().writeToTexture(this.texture, img);
+        var resources = TextureResources.from2dImage(() -> "YSM Custom Texture", img,
+                RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
+                        FilterMode.NEAREST, FilterMode.NEAREST, false));
+        this.texture = resources.texture();
+        this.textureView = resources.textureView();
+        this.sampler = resources.sampler();
     }
 
-    // 26.1.2 的 AbstractTexture 三个 GPU 句柄都必须由子类初始化；异步解码完成前
-    // 先放一个 1x1 占位纹理，避免渲染管线 getTextureView() 抛异常（官方 2.6.5 在构造时同样设置 sampler）
+    // Provide a placeholder until the asynchronous image upload completes.
     @Override
-    public GpuTexture getTexture() {
+    public GpuTextureView textureView() {
         ensureInitialized();
-        return super.getTexture();
-    }
-
-    @Override
-    public GpuTextureView getTextureView() {
-        ensureInitialized();
-        return super.getTextureView();
+        return textureView;
     }
 
     @Override
-    public GpuSampler getSampler() {
+    public GpuSampler sampler() {
         ensureInitialized();
-        return super.getSampler();
+        return sampler;
     }
 
     private void ensureInitialized() {
-        // 必须无条件覆盖：AbstractTexture 构造时已经把 sampler 初始化为
-        // "mag=NEAREST, min=LINEAR"（带线性过滤），判空写法则永远不会生效——
-        // 模型贴图被缩小采样时就会糊掉。旧版（2.6.5）用的是临近取样，这里保持一致。
-        if (this.sampler == null || !this.nearestSampler) {
+        if (sampler == null || !nearestSampler) {
             this.sampler = RenderSystem.getSamplerCache()
                     .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
                             FilterMode.NEAREST, FilterMode.NEAREST, false);
             this.nearestSampler = true;
         }
         if (this.textureView == null) {
-            GpuDevice device = RenderSystem.getDevice();
-            this.texture = device.createTexture("YSM Custom Texture Placeholder", 5,
-                    GpuFormat.RGBA8_UNORM, 1, 1, 1, 1);
-            this.textureView = device.createTextureView(this.texture);
             var placeholder = new NativeImage(1, 1, false);
             try {
                 placeholder.setPixel(0, 0, 0xFFFFFFFF);
-                device.createCommandEncoder().writeToTexture(this.texture, placeholder);
+                var resources = TextureResources.from2dImage(() -> "YSM Custom Texture Placeholder", placeholder,
+                        this.sampler);
+                this.texture = resources.texture();
+                this.textureView = resources.textureView();
+                this.sampler = resources.sampler();
             } finally {
                 placeholder.close();
             }
@@ -201,13 +198,49 @@ public class CustomTexture extends AbstractTexture {
         return true;
     }
 
-    @Override
     public void close() {
         var task = loadState.deactivate();
         if (task != null) {
             task.cancel(true);
         }
-        super.close();
+        if (textureView != null) {
+            textureView.close();
+            textureView = null;
+        }
+        if (texture != null) {
+            texture.close();
+            texture = null;
+        }
+    }
+
+    @Override
+    public ProviderState prepareState(ResourceManager resourceManager, Identifier identifier) {
+        return new ProviderState();
+    }
+
+    @Override
+    public ProviderState missingState() {
+        return new ProviderState();
+    }
+
+    @Override
+    public CustomTexture createTexture(ProviderState state, Identifier identifier) {
+        return this;
+    }
+
+    @Override
+    public void dumpContents(Identifier identifier, Path outputDirectory, CustomTexture texture) {
+    }
+
+    @Override
+    public void releaseTexture(CustomTexture texture) {
+        // CustomTextureManager owns the shared handle and closes it after its final registration expires.
+    }
+
+    public record ProviderState() implements TextureProvider.IntermediaryResources {
+        @Override
+        public void close() {
+        }
     }
 
     private static Throwable unwrap(Throwable error) {

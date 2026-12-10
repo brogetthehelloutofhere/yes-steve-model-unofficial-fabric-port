@@ -4,7 +4,7 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.command.sub.*;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -26,7 +26,7 @@ public class RootCommand {
 
     public static void registerPlaceholder(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ROOT_NAME);
-        root.then(Commands.argument("any", StringArgumentType.greedyString()).executes(ctx -> {
+        root.then(Commands.argument("any", StringArgument.greedyString()).executes(ctx -> {
             if (ctx.getSource().isPlayer()) {
                 ctx.getSource().sendSystemMessage(YesSteveModel.getUnavailableMessage());
             } else {

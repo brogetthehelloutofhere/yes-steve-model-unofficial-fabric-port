@@ -43,7 +43,7 @@ public class EntityRendererReplace {
             yaw = Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
 
             float wrappedYawDiff = Mth.wrapDegrees(headYaw - yaw);
-            wrappedYawDiff = Mth.clamp(wrappedYawDiff, -85.0F, 85.0F);
+            wrappedYawDiff = Math.clamp(wrappedYawDiff, -85.0F, 85.0F);
 
             yaw = headYaw - wrappedYawDiff;
             if (wrappedYawDiff * wrappedYawDiff > 2500.0F) {

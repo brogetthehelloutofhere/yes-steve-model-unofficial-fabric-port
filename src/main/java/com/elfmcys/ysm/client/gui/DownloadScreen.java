@@ -25,8 +25,11 @@ public class DownloadScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
         graphics.centeredText(font, "Coming Soooooooooooooooooooooooooon™", width / 2, height / 2 - 5, 0xAA0000);
-        super.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(graphics);
     }
 }

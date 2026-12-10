@@ -4,7 +4,7 @@ import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
 import com.elfmcys.ysm.event.CommandRegistry;
 import com.elfmcys.ysm.util.CommandUtil;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -25,16 +25,16 @@ public class PlayAnimationCommand {
     private static final String STOP = "stop";
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
-        LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal(PLAY_NAME).requires(src -> CommandUtil.hasPermission(src, 2));
+        LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal(PLAY_NAME).requires(CommandUtil.permissionCheck(2));
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS_NAME, EntityArgument.players());
-        RequiredArgumentBuilder<CommandSourceStack, String> animation = Commands.argument(ANIMATION_NAME, StringArgumentType.string()).suggests(CommandRegistry.ALL_ANIMATIONS);
+        RequiredArgumentBuilder<CommandSourceStack, String> animation = Commands.argument(ANIMATION_NAME, StringArgument.string()).suggests(CommandRegistry.ALL_ANIMATIONS);
         play.then(targets.then(animation.executes(PlayAnimationCommand::playAnimation)));
         return play;
     }
 
     private static int playAnimation(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, TARGETS_NAME);
-        String animation = StringArgumentType.getString(context, ANIMATION_NAME);
+        String animation = StringArgument.getString(context, ANIMATION_NAME);
         targets.forEach(player -> EntityCapabilityHolder.get(player, ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(cap -> {
             if (STOP.equals(animation)) {
                 cap.stopAnimation(player);

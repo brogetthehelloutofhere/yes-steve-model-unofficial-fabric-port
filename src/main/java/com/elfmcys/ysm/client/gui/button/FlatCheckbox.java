@@ -1,11 +1,11 @@
 package com.elfmcys.ysm.client.gui.button;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.elfmcys.ysm.YesSteveModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.fabricmc.api.EnvType;
@@ -40,9 +40,12 @@ public class FlatCheckbox extends AbstractWidget implements IConfigFormsButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         int v = isStateTriggered ? 12 : 0;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BUTTON_TEXTURE, this.getX(), this.getY(),
+        graphics.blit(GuiPipeline.TEXTURED, BUTTON_TEXTURE, this.getX(), this.getY(),
                 0, v, this.width, this.height, 256, 256);
         graphics.text(Minecraft.getInstance().font, name, this.getX() + 14, this.getY() + 2, 0xffffffff, false);
     }

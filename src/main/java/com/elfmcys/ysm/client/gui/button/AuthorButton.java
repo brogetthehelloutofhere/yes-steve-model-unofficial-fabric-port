@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.gui.button;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.Blaze3D;
 
 import com.elfmcys.ysm.client.lang.LanguageManager;
@@ -21,7 +22,6 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.net.URI;
 import java.util.List;
-import net.minecraft.client.renderer.RenderPipelines;
 
 public class AuthorButton extends Button {
     private final ModelAuthor author;
@@ -55,19 +55,22 @@ public class AuthorButton extends Button {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         Font font = Minecraft.getInstance().font;
         if (author == null || model == null || avatar == null) {
             graphics.fillGradient(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 0x8F_434242, 0x8F_434242);
             graphics.centeredText(font, Component.literal("......"), this.getX() + this.width / 2, this.getY() + this.height / 2, 0xAAAAAA);
             return;
         }
-        if (this.isHoveredOrFocused()) {
+        if ((this.isHovered() || this.isFocused())) {
             graphics.fillGradient(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 0x8F_306BAC, 0x8F_306BAC);
         } else {
             graphics.fillGradient(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 0x8F_434242, 0x8F_434242);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, avatar, this.getX() + 3, this.getY() + 3, 64, 64, 0, 0, 64, 64, 64, 64);
+        graphics.blit(GuiPipeline.TEXTURED, avatar, this.getX() + 3, this.getY() + 3, 64, 64, 0, 0, 64, 64, 64, 64);
 
         String authorName = LanguageManager.getI18n(model, "metadata.authors.%d.name".formatted(index), author.name());
         String authorRole = LanguageManager.getI18n(model, "metadata.authors.%d.role".formatted(index), author.role());

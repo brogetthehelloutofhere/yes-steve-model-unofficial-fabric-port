@@ -3,39 +3,39 @@
   "models": [
     {
       "path": "default",
-      "modelHash": "85361cb6e6678d993809781f7637fa8d8b6f6a9a470c28a351f757429144db9d"
+      "modelHash": "c701255956a5bf86891b3b195c185b14450f50e3d248263343336af89fda3527"
     },
     {
       "path": "grass_block",
-      "modelHash": "973c493f1ede12c1486e061cbab31908539f831168627c169ffe0cc88d18fc0a"
+      "modelHash": "ef4475056ebcac7d1fdb15452c7e1b96f7506d8fbd9dc559fddb3c6219d9f9ae"
     },
     {
       "path": "mamehinata",
-      "modelHash": "0fc7afbfc236a338b1040b7f27b30b3098e83a935553647efe41ad5d7b2bde8c"
+      "modelHash": "81c8c973e37224a166cd9a9cca9659f70dc7fddf7fadd764a87a994955ee81ce"
     },
     {
       "path": "mili",
-      "modelHash": "731a5eb6ce222d8bcd7937c13d300ff128b517f48b053d22f65a1b1f2ce1dd38"
+      "modelHash": "5d7197729ff95d6ba0674b8e56aa9827aef9fead861e867ea3d4b546f837b1a7"
     },
     {
       "path": "misc/1_alex",
-      "modelHash": "5b34dfdd009020813daed940da9b5cf0901db78d93dacab09dfae40bfa711063"
+      "modelHash": "59002794dc629ef58fb128fe40203b5ceeaee7dd62e7221f251585e63b39cc5b"
     },
     {
       "path": "misc/2_steve",
-      "modelHash": "7facb39bc6292e81356827bc53a02cbfb869be804fcbb529c761e957b9d2a11a"
+      "modelHash": "eac8677c9cc6977bfc3d36da19f3c7b04f4a5c3854bf72614e72c2202aba5dd8"
     },
     {
       "path": "misc/3_default_boy",
-      "modelHash": "4342038338b4a315148bd43437a251ea3a9db542b4815ca3aac7d5a87d10b459"
+      "modelHash": "864ab512c8a2f65ac85efd0abacdea2ee0c9453ede2962074d1cae5d5ade1115"
     },
     {
       "path": "misc/4_default_controllers",
-      "modelHash": "751449295fa9582053adf87b01aed274406090f23ae3495212e8a6cd3a4b9cb5"
+      "modelHash": "27ed9e80ce2d34e59f01a089f9401493b5103f61daa2753d55f0895a3f7bac01"
     },
     {
       "path": "reme",
-      "modelHash": "c070c7535805e6d40efb91c6dbe710195ccd34cea067465b28045e5a89d09aae"
+      "modelHash": "f30d4a3bb943573e77a615bb653bfe92ae7572b2703341e8dcb43889ebf9bf54"
     }
   ],
   "defaultAnimations": [

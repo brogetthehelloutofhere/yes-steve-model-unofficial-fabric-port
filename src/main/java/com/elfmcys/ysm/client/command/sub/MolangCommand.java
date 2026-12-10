@@ -7,7 +7,7 @@ import com.elfmcys.ysm.geckolib3.core.molang.value.IValue;
 import com.elfmcys.ysm.geckolib3.core.processor.DebugInfo;
 import com.elfmcys.ysm.molang.parser.ParseException;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -48,8 +48,8 @@ public class MolangCommand {
 
         LiteralArgumentBuilder<CommandSourceStack> execute = Commands.literal(EXECUTE_NAME);
 
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> expName = () -> Commands.argument(EXPRESSION_NAME_NAME, StringArgumentType.string());
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXPRESSION_NAME, StringArgumentType.greedyString()).suggests(ALL_VARS);
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> expName = () -> Commands.argument(EXPRESSION_NAME_NAME, StringArgument.string());
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXPRESSION_NAME, StringArgument.greedyString()).suggests(ALL_VARS);
 
         watch.then(add.then(pre.then(expName.get().then(exp.get().executes(ctx -> addExpression(ctx, DebugInfo.Phase.PRE_ANIMATION)))))
                       .then(post.then(expName.get().then(exp.get().executes(ctx -> addExpression(ctx, DebugInfo.Phase.POST_ANIMATION))))))
@@ -66,8 +66,8 @@ public class MolangCommand {
         if (!isClientReady()) {
             return Command.SINGLE_SUCCESS;
         }
-        String expName = StringArgumentType.getString(ctx, EXPRESSION_NAME_NAME);
-        String exp = StringArgumentType.getString(ctx, EXPRESSION_NAME);
+        String expName = StringArgument.getString(ctx, EXPRESSION_NAME_NAME);
+        String exp = StringArgument.getString(ctx, EXPRESSION_NAME);
         IValue value;
         try {
             value = CustomMolangParser.parseSingleExpressionUnsafe(exp);
@@ -87,7 +87,7 @@ public class MolangCommand {
         if (!isClientReady()) {
             return Command.SINGLE_SUCCESS;
         }
-        String expName = StringArgumentType.getString(ctx, EXPRESSION_NAME_NAME);
+        String expName = StringArgument.getString(ctx, EXPRESSION_NAME_NAME);
         Minecraft.getInstance().execute(() ->
                 EntityCapabilityHolder.get(Minecraft.getInstance().player, PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
                     DebugAnimationScreen.getDebugInfo().remove(expName);
@@ -112,7 +112,7 @@ public class MolangCommand {
         if (!isClientReady()) {
             return Command.SINGLE_SUCCESS;
         }
-        String exp = StringArgumentType.getString(ctx, EXPRESSION_NAME);
+        String exp = StringArgument.getString(ctx, EXPRESSION_NAME);
         IValue value;
         try {
             value = CustomMolangParser.parseSingleExpressionUnsafe(exp);

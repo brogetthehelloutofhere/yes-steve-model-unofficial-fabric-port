@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.gui.button;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
 import com.elfmcys.ysm.config.ServerConfig;
@@ -10,7 +11,6 @@ import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.fabric.ClientProtocolGateway;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -33,7 +33,7 @@ public class FlatSlider extends AbstractSliderButton implements IConfigFormsButt
 
     public FlatSlider(int x, int y, Component prefix, double currentValue, AnimatableEntity<?> animatableEntity, String molang,
                       double step, double min, double max) {
-        super(x, y, 115, 15, prefix, Mth.clamp((currentValue - min) / (max - min), 0, 1));
+        super(x, y, 115, 15, prefix, Math.clamp((currentValue - min) / (max - min), 0, 1));
         this.prefix = prefix;
         this.animatableEntity = animatableEntity;
         this.molang = molang;
@@ -51,7 +51,7 @@ public class FlatSlider extends AbstractSliderButton implements IConfigFormsButt
         if (this.step > 0) {
             val = Math.round(val / this.step) * this.step;
         }
-        return Mth.clamp(val, this.min, this.max);
+        return Math.clamp(val, this.min, this.max);
     }
 
     public String getValueString() {
@@ -82,12 +82,15 @@ public class FlatSlider extends AbstractSliderButton implements IConfigFormsButt
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         // roulette.png 中 y=24 为普通滑条背景，y=44 为悬停背景
-        int v = 24 + (this.isHoveredOrFocused() ? 20 : 0);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BUTTON_TEXTURE, this.getX(), this.getY(), 0, v, this.width, this.height, 256, 256);
+        int v = 24 + ((this.isHovered() || this.isFocused()) ? 20 : 0);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BUTTON_TEXTURE, this.getX(), this.getY(), 0, v, this.width, this.height, 256, 256);
         int handleX = this.getX() + (int) (this.value * (double) (this.width - 8));
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BUTTON_TEXTURE, handleX, this.getY(), 0, v, 8, this.height, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BUTTON_TEXTURE, handleX, this.getY(), 0, v, 8, this.height, 256, 256);
         extractScrollingStringOverContents(
                 guiGraphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE),
                 this.getMessage(), 2);

@@ -196,13 +196,13 @@ public class QueryBinding extends ContextBinding {
 
         Vec3 delta = pLivingEntity.getDeltaMovement();
         float horizontalSpeed = Mth.sqrt((float) (delta.x * delta.x + delta.z * delta.z));
-        float f2 = Mth.clamp(horizontalSpeed * 300.0F, 0.0F, 150.0F);
+        float f2 = Math.clamp(horizontalSpeed * 300.0F, 0.0F, 150.0F);
         float f1 = Mth.sin(pLivingEntity.walkAnimation.position(pPartialTicks) * 6.0F)
                 * 32.0F * pLivingEntity.walkAnimation.speed(pPartialTicks);
         if (pLivingEntity.isCrouching()) {
             f1 += 25.0F;
         }
 
-        return Mth.clamp((6.0F + f2 / 2.0F + f1) / 108, 0, 1);
+        return Math.clamp((6.0F + f2 / 2.0F + f1) / 108, 0, 1);
     }
 }

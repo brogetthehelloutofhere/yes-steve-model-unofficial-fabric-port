@@ -10,13 +10,21 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.ValidationWrapper;
 import net.minecraft.commands.arguments.ParticleArgument;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.phys.Vec3;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -79,8 +87,14 @@ public class ParticleSpawner {
     private static void spawnParticle(Entity entity, String id, Vector3d pos, Vector3d delta,
                                       double particleSpeed, int count, int particleLifeTime, boolean absPos, RandomSource random)
             throws CommandSyntaxException, ExecutionException {
-        ParticleOptions particleOptions = PARTICLE_OPTIONS_CACHE.get(id, () ->
-                ParticleArgument.readParticle(new StringReader(id), net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.PARTICLE_TYPE))));
+        ParticleOptions particleOptions = PARTICLE_OPTIONS_CACHE.get(id, () -> {
+            var level = Minecraft.getInstance().level;
+            if (level == null) {
+                return null;
+            }
+            var parseContext = new ClientParticleParseContext(level.registryAccess(), FeatureFlags.DEFAULT_FLAGS);
+            return ParticleArgument.particle().parse(new StringReader(id), parseContext);
+        });
         if (particleOptions == null) {
             return;
         }
@@ -143,5 +157,18 @@ public class ParticleSpawner {
                 result.setLifetime(particleLifeTime);
             }
         });
+    }
+    private record ClientParticleParseContext(HolderGetter.Provider holderGetters,
+                                              FeatureFlagSet enabledFeatures) implements ParseContext {
+        @Override
+        public PermissionSet permissions() {
+            return PermissionSet.ALL_PERMISSIONS;
+        }
+
+        @Override
+        public <T extends Validatable> ValidationWrapper<T> getOrCreateValidationWrapper(
+                Holder<T> holder, ContextKeySet contextKeySet) {
+            throw new UnsupportedOperationException("Particle parsing does not validate loot entries");
+        }
     }
 }

@@ -33,6 +33,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
@@ -40,8 +41,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.player.LocalPlayer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -308,7 +307,7 @@ public class AnimationRouletteScreen extends Screen {
         int maxHeight = ((labels.size() - 1) / countPerLine + 1) * 14 + 14;
         FlatRatioBox ratioBox = new FlatRatioBox(this.x + 125, this.y + yOffset[0], maxHeight, title);
         ratioBox.setTooltip(description);
-        this.addRenderableOnly(ratioBox);
+        this.addRenderableWidget(ratioBox);
 
         // 遍历添加每个 label
         int tempYOffset = yOffset[0] + 14;
@@ -385,9 +384,12 @@ public class AnimationRouletteScreen extends Screen {
         }) {
             // 给单选框加上背景
             @Override
-            public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+            public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
                 graphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + getHeight(), 0xef_434242);
-                super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+                super.extractWidgetRenderState(graphics);
             }
         };
         checkbox.setStateTriggered(number > 0);
@@ -411,7 +413,10 @@ public class AnimationRouletteScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         String patText = StringUtils.joinWith(" > ", CACHE.stream().map(Pair::getLeft).toArray());
         graphics.centeredText(font, Component.translatable("gui.yes_steve_model.roulette.path", patText), this.x + 195, this.y - 100, 0xFFFFFFFF);
 
@@ -422,7 +427,7 @@ public class AnimationRouletteScreen extends Screen {
         // 普通按钮正常渲染
         for (Renderable renderable : ((ScreenAccessor) this).ysm$renderables()) {
             if (!(renderable instanceof IConfigFormsButton)) {
-                renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                renderable.extractRenderState(graphics);
             }
         }
 
@@ -438,7 +443,7 @@ public class AnimationRouletteScreen extends Screen {
         graphics.pose().translate(0, -this.configScrollY);
         for (Renderable renderable : ((ScreenAccessor) this).ysm$renderables()) {
             if (renderable instanceof IConfigFormsButton) {
-                renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                renderable.extractRenderState(graphics);
             }
         }
         graphics.pose().popMatrix();
@@ -524,7 +529,7 @@ public class AnimationRouletteScreen extends Screen {
         int button = event.button();
         if (-1 < selectId && selectId < extraAnimationMap.size()) {
             // 点击普通界面
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
             String selectKey = extraAnimationMap.getKeyAt(selectId);
             if (SPEC_RETURN.equals(selectKey)) {
                 // 如果是 #return，那么就是自定义的返回按钮
@@ -538,7 +543,7 @@ public class AnimationRouletteScreen extends Screen {
             }
         } else if (-1 < hoverConfigId && hoverConfigId < extraAnimationMap.size()) {
             // 点击配置按钮
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
             // 以防万一，再检查一次
             String selectValue = extraAnimationMap.getValueAt(hoverConfigId);
             if (selectValue.startsWith(SPEC_PREFIX)) {
@@ -801,8 +806,8 @@ public class AnimationRouletteScreen extends Screen {
             }
 
             @Override
-            public RenderPipeline pipeline() {
-                return RenderPipelines.GUI;
+            public GuiPipeline pipeline() {
+                return GuiPipeline.DEFAULT;
             }
 
             @Override

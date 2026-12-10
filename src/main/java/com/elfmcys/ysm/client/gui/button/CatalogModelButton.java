@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.gui.button;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.capability.StarModelsCapabilityProvider;
 import com.elfmcys.ysm.client.event.RegisterEntityRenderersEvent;
@@ -34,7 +35,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import com.elfmcys.ysm.capability.fabric.EntityCapabilityHolder;
-import net.minecraft.client.renderer.RenderPipelines;
 import com.elfmcys.ysm.client.renderer.pip.YsmPreviewRenderState;
 
 /** A catalog entry that progresses from loading indicator to preview image to a full local renderTarget. */
@@ -112,7 +112,10 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         state.updatePreviewAnimations(isHovered(), isFocused(), Util.getMillis());
         var color = needAuth ? 0x7F000000 : 0xFF434242;
         graphics.fillGradient(getX(), getY(), getX() + width, getY() + height, color, color);
@@ -189,7 +192,7 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
             return;
         }
         // 26.1.2：混合由渲染管线处理，无需手动开关
-        graphics.blit(RenderPipelines.GUI_TEXTURED, image.id().get(), getX(), getY(), 0, 0, width, height, width, height);
+        graphics.blit(GuiPipeline.TEXTURED, image.id().get(), getX(), getY(), 0, 0, width, height, width, height);
     }
 
     private void renderLoading(GuiGraphicsExtractor graphics) {
@@ -211,7 +214,7 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
     }
 
     private void renderState(GuiGraphicsExtractor graphics) {
-        if (!needAuth && isHoveredOrFocused()) {
+        if (!needAuth && (this.isHovered() || this.isFocused())) {
             graphics.fillGradient(getX(), getY() + 1, getX() + 1, getY() + height - 1, 0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX(), getY(), getX() + width, getY() + 1, 0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX() + width - 1, getY() + 1, getX() + width, getY() + height - 1, 0xFFF3EFE0, 0xFFF3EFE0);
@@ -224,7 +227,7 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
         if (player != null) {
             EntityCapabilityHolder.get(player, StarModelsCapabilityProvider.STAR_MODELS_CAP).ifPresent(stars -> {
                 if (stars.containModel(entry.modelHash())) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, getX() + width - 14, getY(), 16, 0, 16, 16, 256, 256);
+                    graphics.blit(GuiPipeline.TEXTURED, ICON, getX() + width - 14, getY(), 16, 0, 16, 16, 256, 256);
                 }
             });
         }

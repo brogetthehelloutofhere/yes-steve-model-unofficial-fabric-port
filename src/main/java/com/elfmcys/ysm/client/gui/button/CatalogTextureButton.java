@@ -79,7 +79,10 @@ public final class CatalogTextureButton extends Button implements AutoCloseable 
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         updateLazyFailure();
         graphics.fillGradient(getX(), getY(), getX() + width, getY() + height, 0xFF434242, 0xFF434242);
         if (renderTarget == null || error != null) {
@@ -90,7 +93,7 @@ public final class CatalogTextureButton extends Button implements AutoCloseable 
             renderEntity(graphics);
         }
         renderName(graphics);
-        if (isHoveredOrFocused()) {
+        if ((this.isHovered() || this.isFocused())) {
             graphics.fillGradient(getX(), getY() + 1, getX() + 1, getY() + height - 1, 0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX(), getY(), getX() + width, getY() + 1, 0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX() + width - 1, getY() + 1, getX() + width, getY() + height - 1, 0xFFF3EFE0, 0xFFF3EFE0);

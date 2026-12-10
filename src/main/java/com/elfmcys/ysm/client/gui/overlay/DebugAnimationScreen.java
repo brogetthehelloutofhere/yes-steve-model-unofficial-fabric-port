@@ -30,7 +30,7 @@ public class DebugAnimationScreen {
     private static WeakReference<CustomEntity<?>> TARGET = null;
 
     public static HudElement getHudElement() {
-        return (graphics, deltaTracker) -> {
+        return graphics -> {
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
             renderCustom(graphics, screenWidth, screenHeight);

@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code renderArmWithItem}，因为后者每帧会被两只手各调用一次，而手臂模型
  * 本身就包含左右两条手臂，渲染两次会重叠。
  *
- * <p>渲染成功后把原版手臂 {@code renderPlayerArm} 拦掉；只拦手臂而不拦
+ * <p>渲染成功后把原版手臂 {@code submitPlayerArm} 拦掉；只拦手臂而不拦
  * {@code renderArmWithItem}，是为了保留原版对物品的变换与绘制。
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
@@ -36,9 +36,10 @@ public abstract class ItemInHandRendererMixin {
         }
     }
 
-    @Inject(method = "renderPlayerArm", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "submitPlayerArm", at = @At("HEAD"), cancellable = true)
     private void ysm$hideVanillaArm(PoseStack poseStack, SubmitNodeCollector collector, int packedLight,
-                                    float equippedProgress, float swingProgress, HumanoidArm arm,
+                                    float equippedProgress, float swingProgress,
+                                    net.minecraft.world.InteractionHand hand, HumanoidArm arm,
                                     PlayerRenderState playerState, CallbackInfo ci) {
         if (RegisterEntityRenderersEvent.getFirstPersonArmRenderer().shouldHideVanillaArm()) {
             ci.cancel();

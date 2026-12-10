@@ -22,7 +22,7 @@ import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMaps;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.ysm.client.texture.CustomTexture;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ public final class ModelRenderTargetAssembler {
     }
 
     public static ModelRenderTarget build(Hash256 modelHash, ModelRenderTargetBuildInput data) {
-        List<AbstractTexture> allTextures = new ArrayList<>();
+        List<CustomTexture> allTextures = new ArrayList<>();
 
         var assets = buildCommonAssets(data);
         final RenderTargetResources targetResources;
@@ -50,7 +50,7 @@ public final class ModelRenderTargetAssembler {
     }
 
     private static PlayerModelResources buildPlayerModel(PlayerModelData player, ModelInfo info, CommonAsset assets,
-                                                         List<AbstractTexture> allTextures) {
+                                                         List<CustomTexture> allTextures) {
         var variants = player.variants();
         if (variants.isEmpty()) {
             throw new IllegalArgumentException("Player model has no variants");
@@ -87,7 +87,7 @@ public final class ModelRenderTargetAssembler {
 
 
     private static ProjectileModelResources buildProjectileModel(ProjectileModelData projectile, CommonAsset assets,
-                                                         List<AbstractTexture> allTextures) {
+                                                         List<CustomTexture> allTextures) {
         AnimationControllerFile controllerFile = projectile.controllerFile();
         Object2ReferenceMap<String, AnimationControllerData> controllers = Object2ReferenceMaps.emptyMap();
         if (controllerFile != null) {
@@ -100,7 +100,7 @@ public final class ModelRenderTargetAssembler {
     }
 
     private static VehicleModelResources buildVehicleModel(VehicleModelData vehicle, CommonAsset assets,
-                                                   List<AbstractTexture> allTextures) {
+                                                   List<CustomTexture> allTextures) {
         var controllerFile = vehicle.controllerFile();
         Object2ReferenceMap<String, AnimationControllerData> controllers = Object2ReferenceMaps.emptyMap();
         if (controllerFile != null) {

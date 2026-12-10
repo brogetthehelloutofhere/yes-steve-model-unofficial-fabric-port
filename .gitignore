@@ -2,6 +2,7 @@
 **/.gradle/
 build/
 **/build/
+run/
 out/
 logs/
 *.log

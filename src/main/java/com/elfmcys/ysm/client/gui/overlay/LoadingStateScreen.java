@@ -12,7 +12,8 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class LoadingStateScreen implements HudElement {
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        DeltaTracker deltaTracker = guiGraphics.deltaTracker();
         if (LoadingStateScreenConfig.DISABLE_LOADING_STATE_SCREEN.get()) {
             return;
         }

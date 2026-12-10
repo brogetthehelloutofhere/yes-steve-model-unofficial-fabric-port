@@ -1,7 +1,7 @@
 package com.elfmcys.ysm.command.sub;
 
 import com.elfmcys.ysm.util.CommandUtil;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -17,9 +17,9 @@ public final class ExportCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         return Commands.literal("export")
-                .requires(source -> CommandUtil.hasPermission(source, 2))
+                .requires(CommandUtil.permissionCheck(2))
                 .executes(ExportCommand::reject)
-                .then(Commands.argument("ignored", StringArgumentType.greedyString())
+                .then(Commands.argument("ignored", StringArgument.greedyString())
                         .executes(ExportCommand::reject));
     }
 

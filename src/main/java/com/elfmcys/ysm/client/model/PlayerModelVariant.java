@@ -1,16 +1,16 @@
 package com.elfmcys.ysm.client.model;
 
 import com.elfmcys.ysm.geckolib3.geo.render.built.GeoModel;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.ysm.client.texture.CustomTexture;
 
 import java.util.Objects;
 
 public final class PlayerModelVariant {
     private final GeoModel mainModel;
     private final GeoModel armModel;
-    private final AbstractTexture texture;
+    private final CustomTexture texture;
 
-    public PlayerModelVariant(GeoModel mainModel, GeoModel armModel, AbstractTexture texture) {
+    public PlayerModelVariant(GeoModel mainModel, GeoModel armModel, CustomTexture texture) {
         this.mainModel = Objects.requireNonNull(mainModel, "mainModel");
         this.armModel = Objects.requireNonNull(armModel, "armModel");
         this.texture = Objects.requireNonNull(texture, "texture");
@@ -24,7 +24,7 @@ public final class PlayerModelVariant {
         return armModel;
     }
 
-    public AbstractTexture texture() {
+    public CustomTexture texture() {
         return texture;
     }
 }

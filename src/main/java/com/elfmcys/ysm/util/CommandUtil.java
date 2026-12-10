@@ -8,9 +8,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.network.chat.Component;
 import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.FabricLoader;
 
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 public class CommandUtil {
     private static final String MESSAGE_HEADER = "§6§l【§aYSM§6§l】§r";
@@ -38,14 +42,18 @@ public class CommandUtil {
         return false;
     }
 
-    public static boolean hasPermission(CommandSourceStack source, int level) {
-        if (source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.byId(level)))) {
-            return true;
-        }
-        if (source.getEntity() != null && isLocalPlayer(source.getEntity())) {
-            return true;
-        }
-        return false;
+    @SuppressWarnings("unchecked")
+    public static Predicate<CommandSourceStack> permissionCheck(int level) {
+        var requiredLevel = net.minecraft.server.permissions.PermissionLevel.byId(level);
+        return (Predicate<CommandSourceStack>) (Predicate<?>) PermissionPredicates.custom(context ->
+                context.permissionLevel().isEqualOrHigherThan(requiredLevel)
+                        || isLocalPlayer(context.get(PermissionContext.ENTITY)), false);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static Predicate<CommandSourceStack> localPlayerCheck() {
+        return (Predicate<CommandSourceStack>) (Predicate<?>) PermissionPredicates.custom(context ->
+                isLocalPlayer(context.get(PermissionContext.ENTITY)), false);
     }
 
     public static void sendAsyncFeedback(@Nullable final CommandSourceStack oldSource, final Component feedbackMsg, final boolean allowLogging) {

@@ -38,7 +38,7 @@ public class DisclaimerScreen extends Screen {
                 .selected(!ClientConfig.DISCLAIMER_SHOW.get())
                 .build();
         addRenderableWidget(readCheckbox);
-        addRenderableWidget(new Button.Builder(Component.translatable("gui.yes_steve_model.disclaimer.close"), b -> {
+        addRenderableWidget(Button.builder(Component.translatable("gui.yes_steve_model.disclaimer.close"), b -> {
             if (readCheckbox.selected()) {
                 ClientConfig.DISCLAIMER_SHOW.set(false);
                 Minecraft.getInstance().gui.setScreen(new PlayerModelScreen());
@@ -49,8 +49,11 @@ public class DisclaimerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
         graphics.textWithWordWrap(font, Component.translatable("gui.yes_steve_model.disclaimer.text"), x, y, 400, 0xffffffff);
-        super.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(graphics);
     }
 }

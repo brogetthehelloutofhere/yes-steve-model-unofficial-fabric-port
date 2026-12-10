@@ -2,12 +2,13 @@ package com.elfmcys.ysm.client.command.sub;
 
 import com.elfmcys.ysm.client.renderer.ArmPoseState;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.FloatArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -25,12 +26,12 @@ public class ArmPoseCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         return Commands.literal(NAME)
                 .executes(ArmPoseCommand::print)
-                .then(Commands.argument("axis", StringArgumentType.word())
-                        .suggests((ctx, builder) -> {
+                .then(Commands.argument("axis", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
                             AXES.forEach(builder::suggest);
                             return builder.buildFuture();
-                        })
-                        .then(Commands.argument("value", FloatArgumentType.floatArg(-1000.0F, 1000.0F))
+                        }))
+                        .then(Commands.argument("value", FloatArgument.floatArg(-1000.0F, 1000.0F))
                                 .executes(ArmPoseCommand::set)));
     }
 
@@ -39,8 +40,8 @@ public class ArmPoseCommand {
     }
 
     private static int set(CommandContext<CommandSourceStack> ctx) {
-        var axis = StringArgumentType.getString(ctx, "axis");
-        float value = FloatArgumentType.getFloat(ctx, "value");
+        var axis = StringArgument.getString(ctx, "axis");
+        float value = FloatArgument.getFloat(ctx, "value");
         if (!ArmPoseState.set(axis, value)) {
             return report(ctx, "未知的轴：" + axis + "，可用：" + String.join(" / ", AXES));
         }

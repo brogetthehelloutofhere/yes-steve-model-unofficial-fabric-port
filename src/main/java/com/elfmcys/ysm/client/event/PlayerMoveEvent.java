@@ -27,7 +27,7 @@ public class PlayerMoveEvent {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
-        if (event.getAction() == InputConstants.PRESS && LOCK_ROULETTE_KEY.matches(new net.minecraft.client.input.KeyEvent(event.key(), event.scanCode(), event.modifiers()))) {
+        if (event.getAction() == InputConstants.PRESS && LOCK_ROULETTE_KEY.matches(new net.minecraft.client.input.KeyEvent(event.key(), event.scanCode(), event.modifiers(), false))) {
             LOCK_EXTRA_ANIMATION = !LOCK_EXTRA_ANIMATION;
         }
     }

@@ -2,7 +2,7 @@ package com.elfmcys.ysm.client.compat;
 
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.natives.render.VertexFormatType;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.lang.invoke.MethodHandle;

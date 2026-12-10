@@ -6,6 +6,7 @@ import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Map;
+import java.util.HashMap;
 
 /**
  * NeoForge 版通过 RegisterPictureInPictureRenderersEvent 注册自定义 PiP 渲染器，
@@ -22,10 +24,13 @@ import java.util.Map;
 public abstract class GuiRendererMixin {
     @Shadow
     @Final
+    @Mutable
     private Map<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> pictureInPictureRenderers;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void ysm$registerPreviewRenderer(CallbackInfo ci) {
+        // 26.4 将 PiP 注册表冻结为不可变 Map；复制后再补入 YSM 渲染器。
+        this.pictureInPictureRenderers = new HashMap<>(this.pictureInPictureRenderers);
         // 每种用途一个渲染器实例：原版 PiP 渲染器只有一张离屏纹理，
         // 同帧同类多状态会互相覆盖，必须分道注册
         for (var type : YsmPreviewRenderState.laneTypes()) {

@@ -7,8 +7,8 @@ import com.elfmcys.ysm.model.source.AccessPolicy;
 import com.elfmcys.ysm.model.server.ServerModelService;
 import com.elfmcys.ysm.util.CommandUtil;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -31,36 +31,36 @@ public final class ModelCommand {
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
-        var model = Commands.literal("model").requires(source -> CommandUtil.hasPermission(source, 2));
+        var model = Commands.literal("model").requires(CommandUtil.permissionCheck(2));
         model.then(Commands.literal("reload").executes(ModelCommand::reload));
         model.then(Commands.literal("errors").executes(ModelCommand::errors));
         model.then(Commands.literal("disable")
                 .then(Commands.argument(TARGETS, EntityArgument.players())
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(ModelCommand::disable))));
+                        .then(Commands.argument("value", BooleanArgument.bool()).executes(ModelCommand::disable))));
         var set = Commands.literal("set")
                 .then(Commands.argument(TARGETS, EntityArgument.players())
-                        .then(Commands.argument(MODEL_PATH, StringArgumentType.string())
+                        .then(Commands.argument(MODEL_PATH, StringArgument.string())
                                 .suggests(CommandRegistry.ALL_MODELS)
-                                .then(Commands.argument(TEXTURE, StringArgumentType.string())
+                                .then(Commands.argument(TEXTURE, StringArgument.string())
                                         .suggests(CommandRegistry.ALL_TEXTURES)
                                         .executes(context -> set(context, false))
-                                        .then(Commands.argument(IGNORE_AUTH, BoolArgumentType.bool())
+                                        .then(Commands.argument(IGNORE_AUTH, BooleanArgument.bool())
                                                 .executes(context -> set(context,
-                                                        BoolArgumentType.getBool(context, IGNORE_AUTH)))))));
+                                                        BooleanArgument.getBool(context, IGNORE_AUTH)))))));
         model.then(set);
         return model;
     }
 
     private static int set(CommandContext<CommandSourceStack> context, boolean ignoreAuth)
             throws CommandSyntaxException {
-        var path = StringArgumentType.getString(context, MODEL_PATH);
+        var path = StringArgument.getString(context, MODEL_PATH);
         var model = ServerModelService.instance().snapshot().flatMap(snapshot -> snapshot.findPath(path));
         if (model.isEmpty()) {
             context.getSource().sendFailure(Component.literal("Unknown or ambiguous model path: " + path));
             return 0;
         }
         var handle = model.get();
-        var texture = StringArgumentType.getString(context, TEXTURE);
+        var texture = StringArgument.getString(context, TEXTURE);
         if ("-".equals(texture)) {
             var requested = handle.view().getManifest().getInfo().getSettings().getDefaultTexture();
             texture = handle.view().getPlayer().getTextureNames().contains(requested)
@@ -121,7 +121,7 @@ public final class ModelCommand {
     }
 
     private static int disable(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        var disabled = BoolArgumentType.getBool(context, "value");
+        var disabled = BooleanArgument.getBool(context, "value");
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
             EntityCapabilityHolder.get(player, ModelInfoCapabilityProvider.MODEL_INFO_CAP)
                     .ifPresent(capability -> capability.setDisabled(disabled));

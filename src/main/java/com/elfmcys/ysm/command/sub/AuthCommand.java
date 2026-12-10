@@ -10,7 +10,7 @@ import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.fabric.ControlHandler;
 import com.elfmcys.ysm.util.CommandUtil;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -28,12 +28,12 @@ public final class AuthCommand {
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
-        var auth = Commands.literal("auth").requires(source -> CommandUtil.hasPermission(source, 2));
+        var auth = Commands.literal("auth").requires(CommandUtil.permissionCheck(2));
         var targets = Commands.argument(TARGETS, EntityArgument.players());
-        var path = Commands.argument(MODEL_PATH, StringArgumentType.string()).suggests(CommandRegistry.ALL_MODELS);
+        var path = Commands.argument(MODEL_PATH, StringArgument.string()).suggests(CommandRegistry.ALL_MODELS);
         auth.then(targets.then(Commands.literal("add").then(path.executes(context -> change(context, true)))));
         auth.then(Commands.argument(TARGETS, EntityArgument.players())
-                .then(Commands.literal("remove").then(Commands.argument(MODEL_PATH, StringArgumentType.string())
+                .then(Commands.literal("remove").then(Commands.argument(MODEL_PATH, StringArgument.string())
                         .suggests(CommandRegistry.ALL_MODELS).executes(context -> change(context, false)))));
         auth.then(Commands.argument(TARGETS, EntityArgument.players())
                 .then(Commands.literal("all").executes(AuthCommand::all)));
@@ -44,7 +44,7 @@ public final class AuthCommand {
 
     private static int change(CommandContext<CommandSourceStack> context, boolean add)
             throws CommandSyntaxException {
-        var path = StringArgumentType.getString(context, MODEL_PATH);
+        var path = StringArgument.getString(context, MODEL_PATH);
         var snapshot = ServerModelService.instance().snapshot().orElseThrow();
         var model = snapshot.findPath(path);
         if (model.isEmpty()) {

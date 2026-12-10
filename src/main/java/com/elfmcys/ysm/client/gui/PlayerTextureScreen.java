@@ -200,7 +200,10 @@ public class PlayerTextureScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         graphics.fillGradient(x, y + 22, x + 90, y + 235, 0xFF222222, 0xFF222222);
         graphics.fillGradient(x + 93, y, x + 299, y + 235, 0xFF222222, 0xFF222222);
         graphics.fillGradient(x + 302, y, x + 420, y + 235, 0xFF222222, 0xFF222222);
@@ -216,7 +219,7 @@ public class PlayerTextureScreen extends Screen {
         var animationPageInfo = "%d/%d".formatted(animationPage + 1, maxAnimationPage + 1);
         graphics.text(font, animationPageInfo, x + 5 + (80 - font.width(animationPageInfo)) / 2,
                 y + 218, 0xFFF3EFE0);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         ((ScreenAccessor) this).ysm$renderables().stream().filter(FlatColorButton.class::isInstance).map(FlatColorButton.class::cast)
                 .forEach(button -> button.renderToolTip(graphics, this, mouseX, mouseY));
     }
@@ -239,7 +242,7 @@ public class PlayerTextureScreen extends Screen {
         }
         if (button == LEFT_MOUSE_BUTTON) {
             yaw += (float) (1.5 * dragX);
-            pitch = Mth.clamp(pitch - (float) dragY, PITCH_MIN, PITCH_MAX);
+            pitch = Math.clamp(pitch - (float) dragY, PITCH_MIN, PITCH_MAX);
         } else if (button == RIGHT_MOUSE_BUTTON) {
             posX += (float) dragX;
             posY += (float) dragY;
@@ -254,7 +257,7 @@ public class PlayerTextureScreen extends Screen {
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
         if (inViewRange(mouseX, mouseY)) {
-            scale = Mth.clamp(scale + (float) delta * 0.07f * scale, SCALE_MIN, SCALE_MAX);
+            scale = Math.clamp(scale + (float) delta * 0.07f * scale, SCALE_MIN, SCALE_MAX);
             return true;
         }
         if (inAnimationRange(mouseX, mouseY)) {
@@ -304,7 +307,7 @@ public class PlayerTextureScreen extends Screen {
     private int page(int current, int maximum, double delta) {
         var next = delta > 0 ? Math.max(0, current - 1) : Math.min(maximum, current + 1);
         if (next != current) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
         }
         return next;
     }

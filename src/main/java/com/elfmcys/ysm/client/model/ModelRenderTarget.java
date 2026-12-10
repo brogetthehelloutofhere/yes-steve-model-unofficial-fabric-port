@@ -6,7 +6,7 @@ import com.elfmcys.ysm.geckolib3.geo.render.built.GeoModel;
 import com.elfmcys.ysm.info.ModelInfo;
 import com.elfmcys.ysm.model.domain.Hash256;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.ysm.client.texture.CustomTexture;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -20,11 +20,11 @@ public final class ModelRenderTarget implements AutoCloseable {
     private final CommonAsset assets;
 
     private final ModelInfo modelInfo;
-    private final List<AbstractTexture> registeredTextureIds;
+    private final List<CustomTexture> registeredTextureIds;
     private boolean closed;
 
     public ModelRenderTarget(Hash256 modelHash, String renderTargetId, RenderTargetResources targetResources,
-                             CommonAsset assets, ModelInfo modelInfo, List<AbstractTexture> registeredTextureIds) {
+                             CommonAsset assets, ModelInfo modelInfo, List<CustomTexture> registeredTextureIds) {
         this.modelHash = Objects.requireNonNull(modelHash, "modelHash");
         this.renderTargetId = Objects.requireNonNull(renderTargetId, "renderTargetId");
         this.targetResources = Objects.requireNonNull(targetResources, "targetResources");

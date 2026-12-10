@@ -5,7 +5,7 @@ import com.elfmcys.ysm.proto.network.protocol.v0.CommonV0;
 import com.elfmcys.ysm.proto.network.protocol.v0.ControlV0;
 import com.elfmcys.ysm.util.CommandUtil;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -25,10 +25,10 @@ public class MolangCommand {
     private static final String TARGETS_NAME = "targets";
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
-        LiteralArgumentBuilder<CommandSourceStack> molang = Commands.literal(MOLANG_NAME).requires(src -> CommandUtil.hasPermission(src, 2));
+        LiteralArgumentBuilder<CommandSourceStack> molang = Commands.literal(MOLANG_NAME).requires(CommandUtil.permissionCheck(2));
         LiteralArgumentBuilder<CommandSourceStack> execute = Commands.literal(EXECUTE_NAME);
 
-        RequiredArgumentBuilder<CommandSourceStack, String> exp = Commands.argument(EXPRESSION_NAME, StringArgumentType.greedyString());
+        RequiredArgumentBuilder<CommandSourceStack, String> exp = Commands.argument(EXPRESSION_NAME, StringArgument.greedyString());
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS_NAME, EntityArgument.players());
 
         molang.then(execute.then(targets.then(exp.executes(MolangCommand::executeMolang))));
@@ -37,7 +37,7 @@ public class MolangCommand {
     }
 
     private static int executeMolang(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        String molangExp = StringArgumentType.getString(ctx, EXPRESSION_NAME);
+        String molangExp = StringArgument.getString(ctx, EXPRESSION_NAME);
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, TARGETS_NAME);
         return executeMolangOnPlayer(molangExp, targets, ctx.getSource().getServer());
     }

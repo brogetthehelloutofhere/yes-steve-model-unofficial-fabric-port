@@ -29,9 +29,12 @@ public class OpenModelFolderScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
         graphics.textWithWordWrap(font, Component.translatable("gui.yes_steve_model.open_model_folder.tips"),
                 (width - 400) / 2, height / 2 - 80, 400, 0XFFFFFF);
-        super.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(graphics);
     }
 }

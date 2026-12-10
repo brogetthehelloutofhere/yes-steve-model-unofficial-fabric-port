@@ -10,17 +10,17 @@ public class InputCheckUtil {
      * 仅匹配键位，不检查修饰键。
      */
     public static boolean keyIsMatch(YsmKeyEvent event, KeyMapping keyMapping) {
-        return keyMapping.matches(new KeyEvent(event.key(), event.scanCode(), event.modifiers()));
+        return keyMapping.matches(new KeyEvent(event.key(), event.scanCode(), event.modifiers(), false));
     }
 
     /**
      * 匹配键位，且要求 Alt 修饰键状态与期望一致。
      */
     public static boolean keyIsMatch(YsmKeyEvent event, KeyMapping keyMapping, boolean needAlt) {
-        if (!keyMapping.matches(new KeyEvent(event.key(), event.scanCode(), event.modifiers()))) {
+        if (!keyMapping.matches(new KeyEvent(event.key(), event.scanCode(), event.modifiers(), false))) {
             return false;
         }
-        KeyEvent keyEvent = new KeyEvent(event.key(), event.scanCode(), event.modifiers());
+        KeyEvent keyEvent = new KeyEvent(event.key(), event.scanCode(), event.modifiers(), false);
         return keyEvent.hasAltDown() == needAlt;
     }
 

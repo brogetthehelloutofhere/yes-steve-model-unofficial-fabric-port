@@ -1,6 +1,5 @@
 package com.elfmcys.ysm.client.command;
 
-import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
 import com.elfmcys.ysm.client.command.sub.DebugCommand;
@@ -23,11 +22,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.resources.Identifier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 
 import java.util.Optional;
 import java.util.Set;
@@ -40,7 +36,7 @@ public class ClientRootCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ROOT_NAME)
-                .requires(source -> CommandUtil.isLocalPlayer(source.getEntity()));
+                .requires(CommandUtil.localPlayerCheck());
         root.then(MolangCommand.get());
         root.then(SimpleWatchCommand.get());
         root.then(DebugCommand.get());
@@ -48,9 +44,8 @@ public class ClientRootCommand {
         dispatcher.register(root);
     }
 
-    public static final SuggestionProvider<CommandSourceStack> ALL_VARS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "vars"), (source, builder) -> {
-        if (source.getSource() instanceof SharedSuggestionProvider && FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            return getTarget().map(cap -> {
+    public static final SuggestionProvider<CommandSourceStack> ALL_VARS = SuggestionProviders.serverOnly((server, context, builder) ->
+            getTarget().map(cap -> {
                 // v 变量
                 Set<String> vars = Sets.newHashSet();
                 cap.getAnimationProcessor().visitScopedVariableNames(name -> {
@@ -79,25 +74,18 @@ public class ClientRootCommand {
                     vars.add(String.format("fn.%s", name));
                 }
 
-                return SharedSuggestionProvider.suggest(vars, builder);
-            }).orElseGet(Suggestions::empty);
-        }
-        return Suggestions.empty();
-    });
+                return SuggestionContext.suggest(vars, builder);
+            }).orElseGet(Suggestions::empty));
 
-    public static final SuggestionProvider<CommandSourceStack> ALL_CONTROLLERS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "controllers"), (source, builder) -> {
-        if (source.getSource() instanceof SharedSuggestionProvider && FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            return getTarget().map(target -> {
+    public static final SuggestionProvider<CommandSourceStack> ALL_CONTROLLERS = SuggestionProviders.serverOnly((server, context, builder) ->
+            getTarget().map(target -> {
                 Set<String> vars = target.getAnimationData()
                         .getAnimationControllers()
                         .stream()
                         .map(IAnimationController::getName)
                         .collect(Collectors.toSet());
-                return SharedSuggestionProvider.suggest(vars, builder);
-            }).orElseGet(Suggestions::empty);
-        }
-        return Suggestions.empty();
-    });
+                return SuggestionContext.suggest(vars, builder);
+            }).orElseGet(Suggestions::empty));
 
     private static Optional<CustomEntity<?>> getTarget() {
         var target = DebugAnimationScreen.getTarget();

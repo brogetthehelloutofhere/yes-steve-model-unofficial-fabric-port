@@ -7,7 +7,7 @@ import com.elfmcys.ysm.geckolib3.core.molang.value.IValue;
 import com.elfmcys.ysm.geckolib3.core.processor.DebugInfo;
 import com.elfmcys.ysm.molang.parser.ParseException;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -43,8 +43,8 @@ public class SimpleWatchCommand {
         LiteralArgumentBuilder<CommandSourceStack> state = Commands.literal(STATE_NAME);
         LiteralArgumentBuilder<CommandSourceStack> clear = Commands.literal(CLEAR_NAME);
 
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXPRESSION_NAME, StringArgumentType.greedyString()).suggests(ALL_VARS);
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> controller = () -> Commands.argument(CONTROLLER_NAME, StringArgumentType.greedyString()).suggests(ALL_CONTROLLERS);
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXPRESSION_NAME, StringArgument.greedyString()).suggests(ALL_VARS);
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> controller = () -> Commands.argument(CONTROLLER_NAME, StringArgument.greedyString()).suggests(ALL_CONTROLLERS);
 
         watch.then(var.then(exp.get().executes(SimpleWatchCommand::addExpression)));
         watch.then(state.then(controller.get().executes(SimpleWatchCommand::addControllerState)));
@@ -59,7 +59,7 @@ public class SimpleWatchCommand {
             return Command.SINGLE_SUCCESS;
         }
         Minecraft mc = Minecraft.getInstance();
-        String exp = StringArgumentType.getString(ctx, EXPRESSION_NAME);
+        String exp = StringArgument.getString(ctx, EXPRESSION_NAME);
         IValue value;
         try {
             value = CustomMolangParser.parseSingleExpressionUnsafe(exp);
@@ -96,7 +96,7 @@ public class SimpleWatchCommand {
             return Command.SINGLE_SUCCESS;
         }
         Minecraft mc = Minecraft.getInstance();
-        String controllerName = StringArgumentType.getString(ctx, CONTROLLER_NAME);
+        String controllerName = StringArgument.getString(ctx, CONTROLLER_NAME);
         // 强制打开调试界面
         DebugAnimationScreen.addDebugController(controllerName);
         if (!DebugAnimationScreen.isEnabled()) {

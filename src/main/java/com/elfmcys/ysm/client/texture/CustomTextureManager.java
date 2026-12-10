@@ -4,7 +4,6 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.util.CleanerUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.time.StopWatch;
 
@@ -21,16 +20,16 @@ public class CustomTextureManager {
     private final static int MAX_MILLI = 20;
     private static long COUNTER = 0;
 
-    private final static IdentityHashMap<AbstractTexture, TextureRegistration> REGISTRATIONS = new IdentityHashMap<>();
+    private final static IdentityHashMap<CustomTexture, TextureRegistration> REGISTRATIONS = new IdentityHashMap<>();
     private final static Queue<RegistrationEvent> PENDING_REGISTRATIONS = new ArrayDeque<>();
     private final static Queue<CleanupEvent> CLEANUP_EVENTS = new ConcurrentLinkedQueue<>();
     private final static Queue<RemovalEvent> PENDING_REMOVALS = new ArrayDeque<>();
 
-    public static TextureHolder register(AbstractTexture texture, boolean immediately) {
+    public static TextureHolder register(CustomTexture texture, boolean immediately) {
         return register(texture, immediately, 10 * 20);
     }
 
-    public static TextureHolder register(AbstractTexture texture, boolean immediately, int removingDelayTicks) {
+    public static TextureHolder register(CustomTexture texture, boolean immediately, int removingDelayTicks) {
         RenderSystem.assertOnRenderThread();
 
         var registration = REGISTRATIONS.get(texture);
@@ -70,7 +69,7 @@ public class CustomTextureManager {
         return holder;
     }
 
-    public static void release(AbstractTexture texture) {
+    public static void release(CustomTexture texture) {
         RenderSystem.assertOnRenderThread();
         var registration = REGISTRATIONS.get(texture);
         if (registration == null) {
@@ -129,6 +128,7 @@ public class CustomTextureManager {
                 manager.release(registration.state.id());
                 if (registration.state.markReleased(removal.token())) {
                     REGISTRATIONS.remove(removal.texture());
+                    removal.texture().close();
                 }
             }
             if (stopWatch.getTime() >= MAX_MILLI) {
@@ -137,7 +137,7 @@ public class CustomTextureManager {
         }
     }
 
-    private static void doRegister(AbstractTexture texture, TextureRegistration registration,
+    private static void doRegister(CustomTexture texture, TextureRegistration registration,
                                    TextureHolderImpl holder) {
         if (registration.state.isReady(holder.token)) {
             holder.setReady();
@@ -146,17 +146,14 @@ public class CustomTextureManager {
         if (!registration.state.needsRegistration(holder.token)) {
             return;
         }
-        Minecraft.getInstance().getTextureManager().register(registration.state.id(), texture);
-        // 26.1.2 的 AbstractTexture 没有 load 回调，注册时主动触发异步解码上传
-        if (texture instanceof CustomTexture customTexture) {
-            customTexture.load(Minecraft.getInstance().getResourceManager());
-        }
+        Minecraft.getInstance().getTextureManager().registerProvider(registration.state.id(), texture);
+        texture.load(Minecraft.getInstance().getResourceManager());
         if (registration.state.markRegistered(holder.token)) {
             holder.setReady();
         }
     }
 
-    private static void discardIfUnregistered(AbstractTexture texture, TextureRegistration registration,
+    private static void discardIfUnregistered(CustomTexture texture, TextureRegistration registration,
                                                TextureRegistrationState.ReleaseResult result) {
         if (result == TextureRegistrationState.ReleaseResult.DISCARD
                 && REGISTRATIONS.get(texture) == registration) {
@@ -190,13 +187,13 @@ public class CustomTextureManager {
         }
     }
 
-    private record RegistrationEvent(AbstractTexture texture, TextureRegistrationState.Token token) {
+    private record RegistrationEvent(CustomTexture texture, TextureRegistrationState.Token token) {
     }
 
-    private record CleanupEvent(AbstractTexture texture, TextureRegistrationState.Token token) {
+    private record CleanupEvent(CustomTexture texture, TextureRegistrationState.Token token) {
     }
 
-    private record RemovalEvent(AbstractTexture texture, TextureRegistrationState.Token token) {
+    private record RemovalEvent(CustomTexture texture, TextureRegistrationState.Token token) {
     }
 
     private static class TextureHolderImpl implements TextureHolder {

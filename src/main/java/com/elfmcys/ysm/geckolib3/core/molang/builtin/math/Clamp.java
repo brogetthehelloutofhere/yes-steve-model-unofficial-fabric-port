@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 public class Clamp implements Function {
     @Override
     public Object evaluate(ExecutionContext<?> context, ArgumentCollection arguments) {
-        return Mth.clamp(arguments.getAsFloat(context, 0),
+        return Math.clamp(arguments.getAsFloat(context, 0),
                 arguments.getAsFloat(context, 1),
                 arguments.getAsFloat(context, 2));
     }

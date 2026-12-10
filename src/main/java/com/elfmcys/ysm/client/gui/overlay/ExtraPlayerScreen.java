@@ -11,7 +11,8 @@ import net.minecraft.client.player.LocalPlayer;
 
 public class ExtraPlayerScreen implements HudElement {
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        DeltaTracker deltaTracker = graphics.deltaTracker();
         if (ExtraPlayerScreenConfig.DISABLE_PLAYER_RENDER.get()) {
             return;
         }

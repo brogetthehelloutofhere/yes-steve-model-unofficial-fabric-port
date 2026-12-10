@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.gui.button;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.lang.LanguageManager;
 import com.elfmcys.ysm.client.model.ClientAssetBatch;
@@ -27,7 +28,6 @@ import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
-import net.minecraft.client.renderer.RenderPipelines;
 
 public class PackButton extends Button implements AutoCloseable {
     private final static Identifier ICON = Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "texture/default_pack_icon.png");
@@ -66,7 +66,10 @@ public class PackButton extends Button implements AutoCloseable {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float frameDeltaTime) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float frameDeltaTime = graphics.partialTicks();
         if (icon == null && pack.icon() != null) {
             icon = CustomTextureManager.register(pack.icon(), true, 10 * 20);
         }
@@ -78,10 +81,10 @@ public class PackButton extends Button implements AutoCloseable {
 
         var iconId = icon == null ? Optional.<Identifier>empty() : icon.id();
         if (iconId.isEmpty()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, this.getX(), this.getY(), 0, 0, this.width,
+            graphics.blit(GuiPipeline.TEXTURED, ICON, this.getX(), this.getY(), 0, 0, this.width,
                     this.height, this.width, this.height);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, iconId.get(), this.getX(), this.getY(), 0, 0, this.width,
+            graphics.blit(GuiPipeline.TEXTURED, iconId.get(), this.getX(), this.getY(), 0, 0, this.width,
                     this.height, this.width, this.height);
         }
 
@@ -94,7 +97,7 @@ public class PackButton extends Button implements AutoCloseable {
             drawCenteredString(graphics, font, this.getMessage(), this.getX() + this.width / 2, this.getY() + this.height - 15, 0x555555);
         }
 
-        if (this.isHoveredOrFocused()) {
+        if ((this.isHovered() || this.isFocused())) {
             int sideColor = 0xFF_E1BEE7;
             graphics.fillGradient(this.getX(), this.getY() + 1, this.getX() + 1, this.getY() + this.height - 1, sideColor, sideColor);
             graphics.fillGradient(this.getX(), this.getY(), this.getX() + this.width, this.getY() + 1, sideColor, sideColor);

@@ -195,7 +195,10 @@ public class ModelInfoScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
 
         graphics.fillGradient(this.x + 25, this.y + 150, this.x + 305, this.y + 220, 0x8F_5B5B5B, 0x8F_5B5B5B);
 
@@ -212,7 +215,7 @@ public class ModelInfoScreen extends Screen {
                 }
             }
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
 
         ((com.elfmcys.ysm.mixin.client.ScreenAccessor) this).ysm$renderables().stream().filter(r -> r instanceof AuthorButton)
                 .forEach(r -> ((AuthorButton) r).renderToolTip(graphics, this, mouseX, mouseY));

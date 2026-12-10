@@ -29,9 +29,9 @@
                    "ysm.mixins.json"
                ],
     "depends":  {
-                    "fabricloader":  "\u003e=0.17.0",
+                    "fabricloader":  "\u003e=0.20.1",
                     "fabric-api":  "*",
-                    "minecraft":  "\u003e=26.3 \u003c26.4",
+                    "minecraft":  "\u003e=26.4 \u003c26.5",
                     "java":  "\u003e=25"
                 }
 }

@@ -49,7 +49,7 @@ public class ConfigScreen extends Screen {
      */
     private static class VolumeSlider extends AbstractSliderButton {
         VolumeSlider(int x, int y, int width, int height) {
-            super(x, y, width, height, Component.empty(), Mth.clamp(ClientConfig.SOUND_VOLUME.get() / 100.0, 0, 1));
+            super(x, y, width, height, Component.empty(), Math.clamp(ClientConfig.SOUND_VOLUME.get() / 100.0, 0, 1));
             updateMessage();
         }
 

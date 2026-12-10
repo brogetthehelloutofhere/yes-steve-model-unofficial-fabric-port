@@ -274,11 +274,14 @@ public class PlayerModelScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         graphics.fillGradient(x, y, x + 135, y + 235, 0xFF222222, 0xFF222222);
         graphics.fillGradient(x + 138, y, x + 420, y + 235, 0xFF222222, 0xFF222222);
         graphics.fillGradient(x + 351, y + 7, x + 352, y + 21, 0xFFF3EFE0, 0xFFF3EFE0);
-        textField.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        textField.extractRenderState(graphics);
         renderReferenceEntity(graphics, mouseX, mouseY, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 
         if (textField.getValue().isEmpty() && !textField.isFocused()) {
@@ -300,7 +303,7 @@ public class PlayerModelScreen extends Screen {
                     0x555555);
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         ((ScreenAccessor) this).ysm$renderables().stream().filter(FlatIconButton.class::isInstance).map(FlatIconButton.class::cast)
                 .forEach(button -> button.renderToolTip(graphics, this, mouseX, mouseY));
         modelButtons.forEach(button -> button.renderTooltip(graphics, this, mouseX, mouseY));
@@ -314,8 +317,10 @@ public class PlayerModelScreen extends Screen {
             return;
         }
         RenderUtil.pushScissor(graphics, x + 5, y + 29, x + 130, y + 200);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x + 5, y + 29, x + 130, y + 200, 70,
-                0, mouseX, mouseY, player);
+        var playerState = minecraft.getEntityRenderDispatcher().extractEntity(player, partialTick);
+        var rotation = new org.joml.Quaternionf().rotationXYZ(0.0F, (float) Math.PI, 0.0F);
+        graphics.entity(playerState, 70.0F, new org.joml.Vector3f(), rotation, null,
+                x + 5, y + 29, x + 130, y + 200);
         RenderUtil.popScissor(graphics);
 
         EntityCapabilityHolder.get(player, PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
@@ -350,7 +355,7 @@ public class PlayerModelScreen extends Screen {
         }
         var handled = super.mouseClicked(event, doubleClick);
         if (!handled && event.button() == InputConstants.MOUSE_BUTTON_RIGHT && !browser.currentPack().isBlank()) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
             backToParent();
             return true;
         }

@@ -46,7 +46,7 @@ public abstract class BoneRenderFunction extends EntityFunction {
                                   AnimatedGeoBone bone);
 
     static int roundedClamp(float value, int minimum, int maximum) {
-        return Mth.clamp(Math.round(value), minimum, maximum);
+        return Math.clamp(Math.round(value), minimum, maximum);
     }
 
     public static final class Color extends BoneRenderFunction {

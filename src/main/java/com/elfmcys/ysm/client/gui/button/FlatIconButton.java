@@ -1,8 +1,8 @@
 package com.elfmcys.ysm.client.gui.button;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.elfmcys.ysm.YesSteveModel;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -18,11 +18,14 @@ public class FlatIconButton extends FlatColorButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float pPartialTick) {
-        super.extractContents(graphics, mouseX, mouseY, pPartialTick);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
+        super.extractContents(graphics);
         int startX = (this.width - 16) / 2;
         int startY = (this.height - 16) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, this.getX() + startX, this.getY() + startY,
+        graphics.blit(GuiPipeline.TEXTURED, ICON, this.getX() + startX, this.getY() + startY,
                 textureX, textureY, 16, 16, 16, 16, 256, 256);
     }
 }

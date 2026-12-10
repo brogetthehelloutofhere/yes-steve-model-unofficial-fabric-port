@@ -2,7 +2,6 @@ package com.elfmcys.ysm.client.texture;
 
 import com.elfmcys.ysm.format.schema.file.PBRImageSources;
 import com.elfmcys.ysm.info.type.PBRTextureType;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.jetbrains.annotations.Nullable;
 import com.elfmcys.ysm.client.model.ModelResourceFailureGate;
 
@@ -15,7 +14,7 @@ import java.util.function.Function;
 public class CustomPBRTextureSet extends CustomTexture implements PBRTextureSet {
     private final @Nullable CustomTexture normal;
     private final @Nullable CustomTexture specular;
-    private final Map<PBRTextureType, AbstractTexture> pbrTextures;
+    private final Map<PBRTextureType, CustomTexture> pbrTextures;
 
     public CustomPBRTextureSet(PBRImageSources sources, Executor workers) {
         this(sources, workers, ignored -> ModelResourceFailureGate.none());
@@ -28,7 +27,7 @@ public class CustomPBRTextureSet extends CustomTexture implements PBRTextureSet 
                 : new CustomTexture(sources.normal(), workers, failureGates.apply("normal"));
         this.specular = sources.specular() == null ? null
                 : new CustomTexture(sources.specular(), workers, failureGates.apply("specular"));
-        var textures = new EnumMap<PBRTextureType, AbstractTexture>(PBRTextureType.class);
+        var textures = new EnumMap<PBRTextureType, CustomTexture>(PBRTextureType.class);
         if (this.normal != null) {
             textures.put(PBRTextureType.NORMAL, this.normal);
         }
@@ -49,7 +48,7 @@ public class CustomPBRTextureSet extends CustomTexture implements PBRTextureSet 
     }
 
     @Override
-    public Map<PBRTextureType, ? extends AbstractTexture> getPBRTextures() {
+    public Map<PBRTextureType, ? extends CustomTexture> getPBRTextures() {
         return pbrTextures;
     }
 
